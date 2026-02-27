@@ -1,0 +1,13 @@
+[Unit]
+Description=Microserviço de Saudações Aleatórias
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/ms-saudacoes-aleatorias
+ExecStart=/opt/ms-saudacoes-aleatorias/ms-saudacoes
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

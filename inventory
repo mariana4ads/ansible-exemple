@@ -1,0 +1,2 @@
+[webserver]
+sampa ansible_connection=local

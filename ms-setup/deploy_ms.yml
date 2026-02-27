@@ -1,0 +1,53 @@
+---
+- name: Deploy Microserviço de Saudações Aleatórias
+  hosts: all
+  become: yes
+  vars:
+    repo_url: "https://gitlab.com/avanti-dvp/ms-saudacoes-aleatorias.git"
+    dest_dir: "/opt/ms-saudacoes-aleatorias"
+
+  tasks:
+    - name: Install dependencies (Git and Golang)
+      package:
+        name:
+          - git
+          - golang
+        state: present
+
+    - name: Clone the repository
+      git:
+        repo: "{{ repo_url }}"
+        dest: "{{ dest_dir }}"
+        force: yes
+
+    - name: Build the Go application
+      command: go build -o ms-saudacoes main.go
+      args:
+        chdir: "{{ dest_dir }}"
+      register: build_result
+      changed_when: build_result.rc == 0
+
+    - name: Deploy systemd service unit
+      template:
+        src: templates/ms-saudacoes.service.j2
+        dest: /etc/systemd/system/ms-saudacoes.service
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload systemd
+
+    - name: Ensure the service is started and enabled
+      service:
+        name: ms-saudacoes
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Restart Microservice
+      service:
+        name: ms-saudacoes
+        state: restarted

@@ -1,0 +1,36 @@
+---
+- name: Install and configure Nginx with a custom page
+  hosts: webserver
+  become: yes
+
+  vars:
+    page_title: 'Welcome to My Nginx Site'
+    main_heading: 'Nginx is running!'
+    content_text: 'AVANTI! This page was deployed using as Ansible playbook and Jinja2 template.'
+
+  tasks:
+    - name: Ensure Nginx is installed
+      package:
+        name: nginx
+        state: present
+
+    - name: Start and enable Nginx service
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Deploy custom index.html from template
+      template:
+        src: templates/index.html.j2
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload Nginx
+
+  handlers:
+    - name: Reload Nginx
+      service:
+        name: nginx
+        state: reloaded

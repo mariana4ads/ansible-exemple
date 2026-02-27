@@ -1,0 +1,37 @@
+---
+- name: Enable and configure SSH with a login banner
+  hosts: all
+  become: yes
+  tasks:
+    - name: Ensure OpenSSH server is installed
+      package:
+        name: openssh-server
+        state: present
+
+    - name: Deploy dynamic SSH banner from template
+      template:
+        src: templates/issue.net.j2
+        dest: /etc/issue.net
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Configure sshd to use the banner
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?Banner'
+        line: 'Banner /etc/issue.net'
+        state: present
+      notify: Restart SSH
+
+    - name: Ensure SSH service is started and enabled
+      service:
+        name: ssh
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart SSH
+      service:
+        name: ssh
+        state: restarted
